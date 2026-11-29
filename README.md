@@ -30,6 +30,10 @@ uv run pre-commit run --all-files --hook-stage pre-push
 The pre-push checks include the test suite. See [AGENTS.md](AGENTS.md) for
 contributor rules and the additional commands required after code changes.
 
+For Google Cloud project creation and private desktop OAuth credentials, see
+[Google Calendar setup for contributors and graders](docs/google-calendar-setup.md).
+These are preparation steps; live Calendar integration is not implemented yet.
+
 ## Project status
 
 Bayesian inference, six-action utility evaluation, contrasting student examples,

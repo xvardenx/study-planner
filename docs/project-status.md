@@ -66,6 +66,8 @@ steps, affected behavior, and resolution status.
 1. Implement calendar API authentication, read actual availability, and write
    selected study sessions as calendar events. Keep credentials outside tracked
    files, following [repository rules](../AGENTS.md).
+   [Google Calendar setup](google-calendar-setup.md) documents how contributors
+   and graders can prepare their own Google Cloud projects and credentials.
 2. Demonstrate the full inference → decision → calendar API flow with contrasting
    concept difficulties and resulting actions; the current examples demonstrate
    only the offline flow.
