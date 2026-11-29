@@ -13,7 +13,8 @@ from google_auth_oauthlib.flow import InstalledAppFlow, WSGITimeoutError
 from oauthlib.oauth2 import OAuth2Error
 
 SCOPES = (
-    "https://www.googleapis.com/auth/calendar.freebusy",
+    "https://www.googleapis.com/auth/calendar.events.freebusy",
+    "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
     "https://www.googleapis.com/auth/calendar.app.created",
 )
 
@@ -120,7 +121,7 @@ def _authorize(config: dict | None) -> Credentials:
     if not _has_required_scopes(credentials) or not credentials.refresh_token:
         raise CalendarAuthError(
             "Authorization did not grant all required permissions and offline access; "
-            "run calendar-auth again and grant both Calendar permissions."
+            "run calendar-auth again and grant all required Calendar permissions."
         )
     return credentials
 

@@ -119,7 +119,9 @@ def test_refresh_persists_new_tokens(monkeypatch, paths):
     assert json.loads(token.read_text())["token"] == "refreshed-access-token"
 
 
-@pytest.mark.parametrize("kind", ["missing", "malformed", "scopes", "client"])
+@pytest.mark.parametrize(
+    "kind", ["missing", "malformed", "scopes", "legacy-scopes", "client"]
+)
 def test_incompatible_cache_requires_explicit_authorization(monkeypatch, paths, kind):
     """Library callers never open a browser; explicit interactive callers recover."""
     client, token = paths
@@ -127,6 +129,15 @@ def test_incompatible_cache_requires_explicit_authorization(monkeypatch, paths, 
         token.write_text("not-json")
     elif kind == "scopes":
         token.write_text(make_credentials(scopes=[auth.SCOPES[0]]).to_json())
+    elif kind == "legacy-scopes":
+        token.write_text(
+            make_credentials(
+                scopes=[
+                    "https://www.googleapis.com/auth/calendar.freebusy",
+                    "https://www.googleapis.com/auth/calendar.app.created",
+                ]
+            ).to_json()
+        )
     elif kind == "client":
         token.write_text(make_credentials(client_id="other-client").to_json())
     with pytest.raises(auth.CalendarAuthError, match="calendar-auth"):
@@ -271,11 +282,13 @@ def test_service_construction(monkeypatch):
 
 
 def test_auth_cli_uses_explicit_paths(monkeypatch, paths):
-    """CLI authorization constructs the service without performing Calendar calls."""
+    """CLI authorization passes its client to the availability reader."""
     client, token = paths
     install_flow(monkeypatch)
     build = Mock()
     monkeypatch.setattr(google, "build_calendar_service", build)
+    read = Mock(return_value=())
+    monkeypatch.setattr(google, "get_busy_times", read)
     result = CliRunner().invoke(
         app, ["calendar-auth", "--credentials", str(client), "--token", str(token)]
     )
@@ -283,6 +296,7 @@ def test_auth_cli_uses_explicit_paths(monkeypatch, paths):
     assert "setup succeeded" in result.output
     assert "test-access-token" not in result.output
     build.assert_called_once()
+    assert read.call_args.args == (build.return_value,)
     build.return_value.assert_not_called()
 
 
@@ -292,6 +306,7 @@ def test_auth_cli_default_paths(monkeypatch, paths):
     monkeypatch.chdir(client.parent)
     install_flow(monkeypatch)
     monkeypatch.setattr(google, "build_calendar_service", Mock())
+    monkeypatch.setattr(google, "get_busy_times", Mock(return_value=()))
     result = CliRunner().invoke(app, ["calendar-auth"])
     assert result.exit_code == 0, result.output
     assert token.exists()
