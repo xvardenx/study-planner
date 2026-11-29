@@ -1,7 +1,9 @@
 """Command-line access to the repository's example study scenarios."""
 
+from datetime import datetime
 from pathlib import Path
 from typing import Annotated
+from zoneinfo import ZoneInfo
 
 import typer
 from rich.console import Console
@@ -32,7 +34,7 @@ def calendar_auth(
     from googleapiclient.errors import HttpError, UnknownApiNameOrVersion
 
     from study_planner.calendar.auth import CalendarAuthError, load_credentials
-    from study_planner.calendar.google import build_calendar_service
+    from study_planner.calendar.google import build_calendar_service, get_busy_times
 
     try:
         authorized = load_credentials(credentials, token, interactive=True)
@@ -40,8 +42,24 @@ def calendar_auth(
         typer.echo(str(error), err=True)
         raise typer.Exit(code=1) from None
     try:
-        build_calendar_service(authorized)
-    except (GoogleAuthError, HttpError, UnknownApiNameOrVersion, OSError, ValueError):
+        service = build_calendar_service(authorized)
+        tz = ZoneInfo("America/Vancouver")
+        busy_times = get_busy_times(
+            service,
+            window_start=datetime(2026, 11, 29, 9, tzinfo=tz),
+            window_end=datetime(2206, 11, 29, 18, tzinfo=tz),
+        )
+        for busy_block in busy_times:
+            typer.echo(f"Start: {busy_block.start!s}, end: {busy_block.end!s}")
+
+    except (
+        GoogleAuthError,
+        HttpError,
+        UnknownApiNameOrVersion,
+        OSError,
+        ValueError,
+    ) as exc:
+        print(exc)
         typer.echo(
             "Authorization succeeded, but Calendar client construction failed; "
             "check your installation and network access, then retry.",
