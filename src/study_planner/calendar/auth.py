@@ -112,6 +112,11 @@ def _authorize(config: dict | None) -> Credentials:
             "Authorization failed; check network access, consent, and that your "
             "Google account is listed as a test user, then run calendar-auth again."
         ) from error
+    if not isinstance(credentials, Credentials):
+        raise CalendarAuthError(
+            "Authorization returned an unsupported credential type; "
+            "use a Desktop app OAuth client and run calendar-auth again."
+        )
     if not _has_required_scopes(credentials) or not credentials.refresh_token:
         raise CalendarAuthError(
             "Authorization did not grant all required permissions and offline access; "
