@@ -1819,8 +1819,10 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "google-api-python-client" },
+    { name = "google-auth" },
     { name = "google-auth-httplib2" },
     { name = "google-auth-oauthlib" },
+    { name = "oauthlib" },
     { name = "pgmpy" },
     { name = "pydantic" },
     { name = "rich" },
@@ -1837,8 +1839,10 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "google-api-python-client", specifier = ">=2.0.0" },
+    { name = "google-auth", specifier = ">=2.0.0" },
     { name = "google-auth-httplib2", specifier = ">=0.2.0" },
-    { name = "google-auth-oauthlib", specifier = ">=1.0.0" },
+    { name = "google-auth-oauthlib", specifier = ">=1.5.0" },
+    { name = "oauthlib", specifier = ">=3.0.0" },
     { name = "pgmpy", specifier = ">=1.0.0" },
     { name = "pydantic", specifier = ">=2.0.0" },
     { name = "rich", specifier = ">=14.0.0" },
