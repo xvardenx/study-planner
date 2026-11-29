@@ -1,5 +1,8 @@
 """Command-line access to the repository's example study scenarios."""
 
+from pathlib import Path
+from typing import Annotated
+
 import typer
 from rich.console import Console
 from rich.rule import Rule
@@ -15,6 +18,40 @@ from study_planner.scenarios import (
 )
 
 app = typer.Typer(help="Evaluate example study-planning scenarios.")
+
+
+@app.command(name="calendar-auth")
+def calendar_auth(
+    credentials: Annotated[Path, typer.Option("--credentials")] = Path(
+        "credentials.json"
+    ),
+    token: Annotated[Path, typer.Option("--token")] = Path("token.json"),
+) -> None:
+    """Authorize Google Calendar and prepare a client without accessing events."""
+    from google.auth.exceptions import GoogleAuthError
+    from googleapiclient.errors import HttpError, UnknownApiNameOrVersion
+
+    from study_planner.calendar.auth import CalendarAuthError, load_credentials
+    from study_planner.calendar.google import build_calendar_service
+
+    try:
+        authorized = load_credentials(credentials, token, interactive=True)
+    except CalendarAuthError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=1) from None
+    try:
+        build_calendar_service(authorized)
+    except (GoogleAuthError, HttpError, UnknownApiNameOrVersion, OSError, ValueError):
+        typer.echo(
+            "Authorization succeeded, but Calendar client construction failed; "
+            "check your installation and network access, then retry.",
+            err=True,
+        )
+        raise typer.Exit(code=1) from None
+    typer.echo(
+        "Calendar authorization and client setup succeeded. "
+        "No calendars or events were read or changed."
+    )
 
 
 def _show_scenario(
