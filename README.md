@@ -32,14 +32,16 @@ contributor rules and the additional commands required after code changes.
 
 For Google Cloud project creation and private desktop OAuth credentials, see
 [Google Calendar setup for contributors and graders](docs/google-calendar-setup.md).
-These are preparation steps; live Calendar integration is not implemented yet.
+Run `uv run study-planner calendar-auth` to authorize and prepare a Calendar client.
+Availability queries, event operations, and planner integration are still pending.
 
 ## Project status
 
 Bayesian inference, six-action utility evaluation, contrasting student examples,
-and offline daily session scheduling are implemented. Calendar API integration
-is outstanding: examples read local JSON observations and busy blocks, and do
-not read or write Google Calendar events.
+and offline daily session scheduling are implemented. Google Calendar OAuth and
+client setup are available; availability queries and event operations are still
+outstanding. Examples read local JSON observations and busy blocks, and do not
+read or write Google Calendar events.
 
 See [project and bug status](docs/project-status.md) for requirement coverage,
 verified example results, limitations, and remaining deliverables.

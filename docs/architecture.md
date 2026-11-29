@@ -7,7 +7,8 @@
 The original plan requires a Bayesian model, utility-based action selection,
 calendar integration, and contrasting student demonstrations. The repository
 implements the first two and an offline scheduling pipeline. Calendar API
-integration is still outstanding.
+authentication and client setup are available, while Calendar data operations
+and planner integration are still outstanding.
 
 ## Feature-to-file map
 
@@ -20,9 +21,11 @@ or evidence for each feature rather than listing generated caches or environment
 | [`src/study_planner/inference/engine.py`](../src/study_planner/inference/engine.py) | Validates evidence, buckets days remaining, and queries exam success with variable elimination |
 | [`src/study_planner/planning/decision.py`](../src/study_planner/planning/decision.py) | Allocates hours, models assumed action effects, evaluates six actions, and selects by utility with stress/capacity constraints |
 | [`src/study_planner/calendar/schedule.py`](../src/study_planner/calendar/schedule.py) | Calculates days to exam and free capacity, then places concept-specific one-hour sessions around busy blocks; this is an offline scheduler, not a calendar API adapter |
+| [`src/study_planner/calendar/auth.py`](../src/study_planner/calendar/auth.py) | Loads OAuth client configuration and tokens, refreshes cached authorization, and optionally opens a desktop PKCE flow; atomically saves private tokens |
+| [`src/study_planner/calendar/google.py`](../src/study_planner/calendar/google.py) | Constructs Calendar v3 services from supplied credentials for future availability/event functions; does not execute Calendar requests |
 | [`src/study_planner/scenarios.py`](../src/study_planner/scenarios.py) | Loads student examples, validates comprehensive daily observations, and exposes scenario evaluation |
 | [`src/study_planner/pipeline.py`](../src/study_planner/pipeline.py) | Coordinates daily evidence, feasible decisions, and scheduling into `DailyPlan` results |
-| [`src/study_planner/cli.py`](../src/study_planner/cli.py) | Implements `all`, `run`, and `run-comp` and renders evidence, action comparisons, recommendations, and sessions |
+| [`src/study_planner/cli.py`](../src/study_planner/cli.py) | Implements `all`, `run`, and `run-comp` for offline scenarios, plus the independent `calendar-auth` command for OAuth/client setup |
 | [`scenarios/`](../scenarios/) | Four single-day JSON examples for advanced, mixed, stressed, and struggling students |
 | [`scenarios/comprehensive/`](../scenarios/comprehensive/) | Dated replay fixture with exam date, daily observations, study windows, and busy blocks |
 | [`tests/unit/`](../tests/unit/) | Checks network/CPT behavior, expected utility and selection, scheduling, scenario validation, and pipeline consistency |
@@ -70,3 +73,8 @@ Each replay day uses independently supplied mastery and stress observations.
 Scheduled sessions do not generate the next day's evidence. No component in
 this flow authenticates with Google Calendar or reads/writes external events;
 see [remaining deliverables](project-status.md#remaining-deliverables).
+
+The separate `calendar-auth` flow loads credentials, authorizes or refreshes them,
+and constructs a Calendar service without executing API requests. Future service
+functions receive that authenticated client from the caller; see
+[credential loading and service use](google-calendar-setup.md#using-authentication-from-python).
