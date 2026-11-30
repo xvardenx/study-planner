@@ -1,84 +1,67 @@
-# Google Calendar setup for contributors and graders
+# Google Calendar setup and daily planning
 
 [README](../README.md#setup-and-verification) ·
-[Project status](project-status.md#remaining-deliverables)
+[Project status](project-status.md) · [Architecture](architecture.md)
 
-Each person running the live integration should use their own Google Cloud
-project and OAuth credentials. This keeps credentials private and avoids needing
-the repository maintainer to add graders' email addresses to a shared project.
-You add your own Google account as a test user in your own project instead.
+Each contributor or grader uses their own Google Cloud project and credentials.
+Add your own account to your project's test-user list; no email exchange with the
+maintainer is needed. The offline examples still run without Google credentials.
+Live commands now read availability, evaluate a daily plan, and optionally publish
+ordinary study events to an existing calendar named **School**.
 
-**Current status:** Desktop OAuth authentication, local token storage, and
-Calendar client construction are implemented. Calendar availability queries,
-calendar creation, event operations, and planner integration are still pending.
-The authentication command below does not read or change calendars or events. The
-[offline examples](../README.md#example-scenarios) work without credentials.
+## Google Cloud and OAuth setup
 
-## Create your Google Cloud project
+1. Sign in to the [Google Cloud Console](https://console.cloud.google.com/) with
+   an account that has Google Calendar. Create and select a new project.
+2. Open **APIs & Services > Library**, find **Google Calendar API**, and enable it.
+3. Open **Google Auth Platform**, select **Get Started** if prompted, and complete
+   **Branding** with your application name and support/contact email.
+4. Choose **External** as the audience and leave the publishing status as
+   **Testing**. Under **Audience > Test users**, add the Google account you will
+   authorize. Workspace accounts may also need administrator approval.
+5. Under **Data Access**, add these scopes:
 
-1. Sign in to the [Google Cloud Console](https://console.cloud.google.com/) using
-   an account with Google Calendar enabled.
-2. Open the project selector and choose **New Project**. Give it a name such as
-   `Study Planner Course Demo`, create it, and select it as the active project.
-3. Open **APIs & Services > Library**, search for **Google Calendar API**, and
-   select **Enable**.
+   | Scope suffix (prefix `https://www.googleapis.com/auth/`) | Purpose |
+   | --- | --- |
+   | `calendar.calendarlist.readonly` | Discover calendars and their access roles |
+   | `calendar.events.freebusy` | Read availability, including shared calendars |
+   | `calendar.events.readonly` | Display readable events and recurrence instances |
+   | `calendar.events.owned` | Read/write study events on your existing owned School calendar |
 
-## Configure the OAuth consent screen
-
-1. Open **Google Auth Platform**. If prompted, select **Get Started**.
-2. In **Branding**, enter the app name and your support/contact email as requested.
-3. Choose **External** as the audience. This supports a personal Google account;
-   **Internal** is for accounts within a Google Workspace organization.
-4. Complete the configuration and leave the publishing status as **Testing**
-   under **Audience**. Public-app verification is not needed for this testing
-   workflow.
-5. Under **Audience > Test users**, choose **Add users**, enter the Google account
-   email you will use to authorize Calendar access, and save it. Use that same
-   account when signing in during authorization.
-6. Under **Data Access**, add the two scopes requested by this application:
-   `https://www.googleapis.com/auth/calendar.freebusy` (view your availability)
-   and `https://www.googleapis.com/auth/calendar.app.created` (create secondary
-   calendars and manage their events). These prepare for a dedicated study
-   calendar; they do not allow reading existing exam-event descriptions. See
-   [Google's Calendar scope descriptions](https://developers.google.com/workspace/calendar/api/auth).
-
-Google may adjust console labels. Its
-[Calendar Python quickstart](https://developers.google.com/workspace/calendar/api/quickstart/python)
-and [audience settings guide](https://support.google.com/cloud/answer/15549945)
-describe the corresponding settings.
-
-## Download desktop OAuth credentials
-
-1. Open **Google Auth Platform > Clients** and choose **Create client**.
-2. Select **Desktop app** as the application type because the planner runs locally
-   as a Python CLI. Give the client a recognizable name and create it.
-3. Download the client's JSON configuration and rename it `credentials.json`.
-4. Keep the file locally. For development, it can be placed at the repository
-   root, where it is already ignored by Git. Do not paste its contents into
-   Python source or commit it. An outside-repository location is also supported
-   through the `--credentials` and `--token` options below.
-5. From the repository root, verify the file is ignored before staging changes:
+6. Open **Clients > Create client**, select **Desktop app**, and create the client.
+   Download its JSON and save it locally as `credentials.json` at the checkout
+   root, or outside the repository. Do not paste credentials into Python code.
+7. Install the project using the [README setup](../README.md#setup-and-verification),
+   then run:
 
    ```bash
-   git check-ignore credentials.json
+   uv run study-planner calendar-auth
    ```
 
-   Expected output: `credentials.json`.
+   Sign in with your listed test account and grant all requested permissions.
+   The browser flow uses PKCE, offline access, and a callback on `127.0.0.1` with
+   an automatically chosen port and a 180-second timeout. It requires a browser
+   and callback access on the same machine; headless/remote OAuth is not supported.
 
-Do not share this file.
+Google may change console labels. See its [Calendar Python quickstart](https://developers.google.com/workspace/calendar/api/quickstart/python),
+[scope reference](https://developers.google.com/workspace/calendar/api/auth), and
+[desktop OAuth documentation](https://developers.google.com/identity/protocols/oauth2/native-app).
+The old `calendar.app.created` scope cannot authorize writes to an existing School
+calendar. After upgrading from earlier versions, run `calendar-auth` again;
+the loader detects missing scopes and requests new consent.
 
-## Authorization and token handling
+## Credential storage and failures
 
-After completing the [repository setup](../README.md#setup-and-verification), run
-this command from the repository root:
+`credentials.json` identifies the application. Generated `token.json` contains
+your private access/refresh tokens. Both default to the current working directory.
+They are ignored by Git, as is `client_secret*.json`. Verify local exclusions with:
 
 ```bash
-uv run study-planner calendar-auth
+git check-ignore credentials.json token.json
 ```
 
-It loads `credentials.json` and caches tokens in `token.json` in the current
-working directory. To keep both files outside the checkout, provide paths to
-existing directories, for example:
+Never commit, share, log, or display these files in a recording. Custom filenames
+are not automatically ignored. To use an existing directory outside the checkout:
 
 ```bash
 uv run study-planner calendar-auth \
@@ -86,92 +69,171 @@ uv run study-planner calendar-auth \
   --token "$HOME/.config/study-planner/token.json"
 ```
 
-Create that directory and place your downloaded client JSON there beforehand.
-Custom filenames must also stay outside Git; the existing ignore rules only
-cover the documented credential filenames.
+Create the directory and place the downloaded client file there first. All five
+Calendar commands accept these options. Tokens are saved using atomic replacement
+and owner-only file permissions on POSIX. A valid cache can work without the
+original client file; when supplied, the client ID must match the cache.
 
-On first use, the command opens the system browser. Sign in to your listed test
-account and grant both Calendar permissions within 180 seconds. The response
-returns through `127.0.0.1` on an automatically selected local port. This requires
-a local browser and callback access on the machine running the CLI; remote or
-headless authorization is not implemented. The Google OAuth library uses PKCE
-and requests offline access for this desktop flow; see
-[Google's desktop OAuth guidance](https://developers.google.com/identity/protocols/oauth2/native-app).
+Only `calendar-auth` opens a browser. The other commands reuse/refresh cached
+credentials and tell you to authorize if needed. Network failures preserve tokens.
+For invalid client JSON, download a new Desktop app configuration. For malformed,
+revoked, expired, or incompatible tokens, rerun authentication with the same paths.
+For a 403, check consent, Calendar API enablement, account policy, and calendar
+sharing. Do not assume every 403 is a missing OAuth scope.
 
-Successful authorization stores access and refresh tokens locally with an atomic
-file replacement and owner-only permissions on POSIX systems. Repeating the
-command reuses valid tokens or refreshes expired tokens without opening a browser.
-The command reports that authorization and client setup succeeded. This confirms
-neither Calendar API enablement nor successful event operations; no Calendar
-requests are executed.
+Testing refresh tokens for Calendar normally expire after seven days. Testing
+supports up to 100 listed users and does not need public-app verification for this
+workflow. See [token expiration](https://developers.google.com/identity/protocols/oauth2#expiration)
+and [audience settings](https://support.google.com/cloud/answer/15549945).
 
-`credentials.json` identifies the application; `token.json` grants access on
-behalf of the signed-in user. Never commit, share, or display tokens in logs,
-screenshots, or recordings. Restrict token-file access to your local user.
-The repository already ignores `credentials.json`, `token.json`, and
-`client_secret*.json`; see the [credential rules](../AGENTS.md).
+## Commands
 
-For an External app in Testing, Calendar refresh tokens normally expire after
-**seven days**. Run `calendar-auth` again to authorize when a refresh token expires
-or is revoked. Testing supports up to **100 listed test users**, which is sufficient
-for an individual's course demonstration. See Google's
-[refresh-token expiration rules](https://developers.google.com/identity/protocols/oauth2#expiration)
-and [audience settings guide](https://support.google.com/cloud/answer/15549945).
-School-managed Google accounts may additionally require administrator approval
-for third-party app access.
+| Command | Reads | Writes |
+| --- | --- | --- |
+| `calendar-auth` | Local credentials; OAuth endpoints | Local tokens only |
+| `calendar-list` | All accessible calendar-list entries, including hidden calendars | None |
+| `calendar-show` | One day's events, or anonymous busy intervals for free/busy-only access | None |
+| `calendar-plan INPUT.json` | Current availability plus JSON evidence | None |
+| `calendar-sync INPUT.json` | Current availability, JSON evidence, and prior tagged study events | Only this plan/day's study events on the target |
 
-Missing or malformed client files require a new Desktop app JSON download.
-Malformed token caches or tokens for another client/scope set are replaced only
-after successful interactive authorization. Network failures preserve the cache:
-check connectivity and retry instead of deleting tokens. For changed permissions
-reported during refresh, move the old cache aside and rerun authorization. Check
-file permissions and destination-directory existence for storage errors.
-
-### Using authentication from Python
-
-```python
-from pathlib import Path
-
-from study_planner.calendar.auth import load_credentials
-from study_planner.calendar.google import build_calendar_service
-
-credentials = load_credentials(
-    Path("credentials.json"), Path("token.json"), interactive=False
-)
-service = build_calendar_service(credentials)
+```bash
+uv run study-planner calendar-list
+uv run study-planner calendar-show --date 2030-01-10
+uv run study-planner calendar-show --date 2030-01-10 --calendar-id CALENDAR_ID
+uv run study-planner calendar-show --date 2030-01-10 --study-only
 ```
 
-`load_credentials` defaults to noninteractive operation: it reuses or refreshes
-cached credentials and raises `CalendarAuthError` if authorization is needed.
-Only callers explicitly passing `interactive=True`, such as `calendar-auth`,
-can open a browser. A valid cache can be used without the original client file;
-when that file is present, its client ID must match the cache.
+`calendar-show` defaults to today in `America/Vancouver`, on primary and selected
+calendars. Repeat `--calendar-id` to choose explicit calendars. `--study-only`
+shows tagged planner events on School; use `--target-calendar-id` to identify an
+alternative owned target. `--timezone` controls the date boundary and display.
+Historical viewing is supported. A calendar granting only free/busy access shows
+anonymous intervals; titles cannot be recovered without event-read access.
 
-Future availability/event functions should receive the constructed `service` as
-an argument. They should not read files or start OAuth themselves. Build it once
-per application run and reuse it. Google's authorized transport refreshes access
-tokens during API requests; that transport does not persist updates to our cache.
-The next call to `load_credentials` refreshes and saves the cached tokens if
-needed. Availability queries and event functions are not implemented yet.
+## Evidence JSON and daily planning
 
-## Reproduction and demonstration recording
+Supply current observations for exactly three concepts and one exam:
 
-Graders can currently reproduce the planner without Google setup using the
-[README example commands](../README.md#example-scenarios), including the supplied
-busy blocks and scheduled-session output. This verifies the offline flow only.
+```json
+{
+  "plan_id": "course-demo",
+  "exam_date": "2030-01-16",
+  "concept_difficulties": ["hard", "medium", "medium"],
+  "concept_masteries": ["low", "low", "low"],
+  "stress": "medium",
+  "timezone": "America/Vancouver",
+  "study_window": {"start": "09:00", "end": "18:00"}
+}
+```
 
-When event integration is delivered, add its exact live scenario commands here.
-Demonstrate event creation in a dedicated test calendar and explain how to remove
-the created events. For now, only authentication can be reproduced live.
+Difficulties are `easy`, `medium`, or `hard`; mastery/stress are `low`, `medium`,
+or `high`. Dates use `YYYY-MM-DD`; study hours use same-day `HH:MM`. Unknown fields
+are rejected. JSON contains no credentials or busy blocks. `plan_id` is a stable
+identifier containing letters, digits, underscores, or hyphens; keep it unchanged
+when updating the observations for the same plan.
 
-A supplementary video should include two clearly marked chapters:
+The supplied [struggling](../scenarios/live/struggling.json) and
+[advanced](../scenarios/live/advanced.json) inputs use the **same plan ID** so they
+can demonstrate replacing an existing plan or choosing rest. Their January 2030
+dates are fixed examples, not a detected exam. Adjust the exam date and planning
+date for your actual demonstration, keeping the exam after the study day.
 
-1. Google Cloud setup, test-user registration, and downloading the desktop client
-   JSON, without displaying credential contents or private account details.
-2. Running contrasting scenarios and showing the resulting study events in
-   Google Calendar, with tokens and unrelated calendar entries hidden.
+```bash
+uv run study-planner calendar-plan scenarios/live/struggling.json --date 2030-01-10
+uv run study-planner calendar-sync scenarios/live/struggling.json --date 2030-01-10
+uv run study-planner calendar-show --date 2030-01-10 --study-only
+```
 
-Link the recording from the README when available. It supplements the written
-instructions and live reproduction; it does not establish that the Calendar
-deliverable is complete on its own. Confirm any alternative grading arrangement
-with the course staff if they cannot perform the Google setup.
+Planning defaults to today in the file's timezone, or Vancouver if omitted.
+`--timezone` overrides the file; paired `--start HH:MM --end HH:MM` override study
+hours. `--target-calendar-id` overrides target resolution. Repeated
+`--busy-calendar-id` options replace default source selection, always retaining
+the target as an availability source. Other evidence remains in JSON.
+
+The live command calculates days remaining, reads a calendar snapshot, evaluates
+all six actions, selects the best feasible action, and places concept sessions.
+It shares the core daily pipeline with offline replay. It prints the target,
+availability sources, timezone, action scores, and assigned sessions. Preview
+never writes; `calendar-sync` writes without another prompt.
+
+Past planning dates and exams on/before the planning date are rejected. Today's
+elapsed time is excluded, rounded up to the next minute. Ambiguous/nonexistent
+local study hours at timezone transitions are rejected; UTC interval arithmetic
+handles elapsed durations. Mastery and stress are current supplied observations,
+not inferred from calendar contents or completed sessions. Multi-day live planning
+and automatic learning remain outside this version.
+
+## Calendar differences and scheduling behavior
+
+The target defaults to exactly one existing calendar named **School**, owned by
+your account. Create it yourself in Google Calendar if missing. Duplicate names
+require `--target-calendar-id`; shared calendars with writer access are not valid
+targets in this version. The application does not create calendars.
+
+Availability defaults to primary plus selected calendars, and always School even
+if unchecked. Other unchecked calendars are excluded unless explicitly selected
+with flags. Inspect `calendar-list` and the printed source list to verify coverage.
+
+| Item visible in Google Calendar | Scheduling behavior |
+| --- | --- |
+| Ordinary Busy event on an included calendar | Blocks its overlapping time |
+| Event marked Free | Displayed but does not block scheduling |
+| Busy all-day event | Blocks the overlapping study window; end date is exclusive |
+| Recurring event | Expanded occurrences and exceptions are read |
+| Cancelled event | Ignored |
+| Google Task overlay | Not read, scheduled, completed, or converted |
+| Ordinary calendar named Tasks | Treated like any other selected/explicit calendar |
+
+Google Tasks and Calendar events are distinct resources even though the UI can
+display both. The [Tasks API](https://developers.google.com/tasks/reference/rest/v1/tasks)
+does not expose task due times. **To reserve a commitment, create a Calendar Event
+marked Busy**, rather than a Task. The planner prints this limitation; it cannot
+detect or promise to avoid Tasks shown by Google's UI.
+
+## Synchronization, retries, and cleanup
+
+Published blocks are ordinary, nonrecurring Busy events, with concept names and
+the chosen action. Private extended properties identify the application, plan,
+planning date, and session. No attendees or invitations are created. Event titles
+alone never identify a planner-owned event.
+
+Repeat synchronization updates matching blocks, creates missing ones, and removes
+obsolete blocks for that plan/day. Personal events and other plans are preserved.
+A rest recommendation removes only matching future study blocks. Once any block
+for that plan/day has started, synchronization is refused: completed study is not
+modeled. User-made recurring conversions also require manual resolution.
+
+The target's ordinary events are read separately so replaceable planner blocks
+can be excluded without subtracting overlapping personal commitments. Other
+source calendars use FreeBusy. Before publishing, availability and managed events
+are rechecked; a changed snapshot aborts the run. Existing-event writes use ETags
+when available. Desired writes complete before obsolete blocks are removed.
+
+Google does not provide an atomic transaction across events. A failed operation
+may leave a partial result; the CLI reports successful counts. Inspect the schedule
+and retry: private session identities allow reconciliation, including when a
+successful insert response was lost. Do not run concurrent synchronizations for
+the same plan/day. There is still a race if another event changes during writes;
+this is not a calendar locking system.
+
+To clean up a demonstration, remove its tagged study events using Google Calendar,
+or synchronize rest evidence before its blocks have started. Never clear School
+as a whole. Changing the plan ID creates a separate plan and will not clean up the
+old ID's events.
+
+## Verification and video
+
+Automated tests mock Google: they do not need tokens, open browsers, or write real
+events. A real-account check must be performed separately:
+
+1. Authenticate, list calendars, and inspect a date with a Busy event, a Free event,
+   an all-day/recurring event, and a Task. Confirm only Busy events constrain plans.
+2. Preview and publish struggling evidence; inspect the study blocks on School.
+3. Repeat unchanged input and confirm no duplicates. Update evidence/window and
+   confirm only this plan's blocks change; try advanced evidence/rest as applicable.
+4. Check that personal commitments remain intact and clean up the demonstration.
+
+A supplementary recording should show credential setup with contents hidden,
+contrasting decisions, resulting Calendar events, and duplicate-free reruns.
+Link it from the README when recorded; no recording or live verification is
+implied by passing mocked tests.
