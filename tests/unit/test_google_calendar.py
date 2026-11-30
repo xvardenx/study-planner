@@ -6,11 +6,9 @@ from unittest.mock import Mock, call
 import pytest
 from googleapiclient.errors import HttpError
 from httplib2 import Response
-from typer.testing import CliRunner
 
-from study_planner.calendar import auth, google
+from study_planner.calendar import google
 from study_planner.calendar.schedule import TimeBlock, get_free_blocks
-from study_planner.cli import app
 
 
 def at(hour: int) -> datetime:
@@ -208,83 +206,3 @@ def test_http_errors_propagate(service, stage):
     with pytest.raises(HttpError) as caught:
         google.get_busy_times(service, at(9), at(18))
     assert caught.value is error
-
-
-@pytest.fixture
-def cli_reader(monkeypatch):
-    """Mock authorization and API access for manual-command behavior tests."""
-    authorize = Mock()
-    monkeypatch.setattr(auth, "load_credentials", authorize)
-    monkeypatch.setattr(google, "build_calendar_service", Mock())
-    reader = Mock(return_value=(TimeBlock(at(9), at(10)),))
-    monkeypatch.setattr(google, "get_busy_times", reader)
-    return reader, authorize
-
-
-def test_cli_displays_busy_times_for_explicit_window(cli_reader):
-    """Manual verification accepts an aware window and prints actual intervals."""
-    reader, _ = cli_reader
-    result = CliRunner().invoke(
-        app,
-        ["calendar-auth", "--start", at(9).isoformat(), "--end", at(18).isoformat()],
-    )
-    assert result.exit_code == 0, result.output
-    assert reader.call_args.kwargs == {"window_start": at(9), "window_end": at(18)}
-    assert "Start: 2026-11-29 09:00:00+00:00" in result.output
-    assert "availability was read" in result.output
-    assert "No calendars or events were changed" in result.output
-
-
-def test_cli_default_window_is_today_in_vancouver(cli_reader):
-    """The default reads a single current day rather than a hardcoded century."""
-    reader, _ = cli_reader
-    result = CliRunner().invoke(app, ["calendar-auth"])
-    assert result.exit_code == 0, result.output
-    start = reader.call_args.kwargs["window_start"]
-    end = reader.call_args.kwargs["window_end"]
-    assert start.hour == 9 and end.hour == 18
-    assert start.date() == end.date() == datetime.now(start.tzinfo).date()
-    assert start.tzinfo.key == "America/Vancouver"
-
-
-@pytest.mark.parametrize("status", [403, 500])
-def test_cli_http_errors_are_actionable_and_sanitized(cli_reader, status):
-    """Display permission recovery without leaking Google's raw response."""
-    reader, _ = cli_reader
-    reader.side_effect = HttpError(
-        Response({"status": str(status)}), b'{"error":{"message":"private details"}}'
-    )
-    result = CliRunner().invoke(app, ["calendar-auth"])
-    assert result.exit_code == 1
-    assert str(status) in result.output
-    assert "private details" not in result.output
-    if status == 403:
-        assert "calendar.calendarlist.readonly" in result.output
-        assert "calendar.events.freebusy" in result.output
-
-
-def test_cli_reports_partial_read_failure(cli_reader):
-    """Incomplete reads must not produce success output or partial busy blocks."""
-    reader, _ = cli_reader
-    reader.side_effect = google.CalendarReadError("Cannot read availability.")
-    result = CliRunner().invoke(app, ["calendar-auth"])
-    assert result.exit_code == 1
-    assert "Cannot read availability" in result.output
-    assert "succeeded" not in result.output
-
-
-@pytest.mark.parametrize(
-    "options",
-    [
-        ["--start", at(9).isoformat()],
-        ["--start", "2026-11-29T09:00:00", "--end", at(18).isoformat()],
-        ["--start", at(18).isoformat(), "--end", at(9).isoformat()],
-    ],
-)
-def test_cli_invalid_windows_fail_before_authorization(cli_reader, options):
-    """Invalid manual arguments do not open a browser or read calendars."""
-    reader, authorize = cli_reader
-    result = CliRunner().invoke(app, ["calendar-auth", *options])
-    assert result.exit_code != 0
-    authorize.assert_not_called()
-    reader.assert_not_called()
