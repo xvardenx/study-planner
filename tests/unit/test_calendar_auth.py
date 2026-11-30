@@ -282,7 +282,7 @@ def test_service_construction(monkeypatch):
 
 
 def test_auth_cli_uses_explicit_paths(monkeypatch, paths):
-    """CLI authorization passes its client to the availability reader."""
+    """Authentication remains self-contained and never reads calendar data."""
     client, token = paths
     install_flow(monkeypatch)
     build = Mock()
@@ -296,7 +296,7 @@ def test_auth_cli_uses_explicit_paths(monkeypatch, paths):
     assert "setup succeeded" in result.output
     assert "test-access-token" not in result.output
     build.assert_called_once()
-    assert read.call_args.args == (build.return_value,)
+    read.assert_not_called()
     build.return_value.assert_not_called()
 
 
