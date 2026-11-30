@@ -93,5 +93,6 @@ at their earliest feasible starts while favoring breaks. Calendar capacity and
 session placement are not BN variables. This keeps the model within the course's
 roughly ten-variable limit while allowing time-aware scheduling. See the
 [comprehensive replay](decision-model.md#comprehensive-scenario-replay) for the
-calendar input and scheduling rules. Calendar API integration remains
-[outstanding](project-status.md#remaining-deliverables).
+calendar input and scheduling rules, and the [live Calendar workflow](google-calendar-setup.md)
+for actual availability and event synchronization. Real-account verification
+remains [outstanding](project-status.md#remaining-deliverables).

@@ -1,10 +1,12 @@
 """Coordinate daily inference, feasible decisions, and offline session placement."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 
 from study_planner.calendar.schedule import (
     DailySchedule,
+    TimeBlock,
     days_until_exam,
     schedule_study_sessions,
     study_capacity,
@@ -28,6 +30,35 @@ class DailyPlan:
     schedule: DailySchedule
 
 
+def plan_day(
+    planning_date: date,
+    evidence: Scenario,
+    window: TimeBlock,
+    busy_blocks: Sequence[TimeBlock],
+) -> DailyPlan:
+    """Choose and place one feasible action using a single availability snapshot."""
+    capacity = study_capacity(busy_blocks, window.start, window.end)
+    decision = evaluate_daily_actions(
+        evidence.concept_difficulties,
+        evidence.concept_masteries,
+        evidence.stress,
+        evidence.days_to_exam,
+        available_study_hours=capacity,
+    )
+    schedule = schedule_study_sessions(
+        decision.recommended.concept_hours,
+        concept_priority(evidence.concept_difficulties, evidence.concept_masteries),
+        busy_blocks,
+        window.start,
+        window.end,
+    )
+    if any(schedule.unscheduled_hours):
+        raise RuntimeError(
+            f"{planning_date}: feasible recommendation could not be scheduled"
+        )
+    return DailyPlan(planning_date, evidence, capacity, decision, schedule)
+
+
 def run_comprehensive_scenario(
     scenario: ComprehensiveScenario,
 ) -> tuple[DailyPlan, ...]:
@@ -45,25 +76,5 @@ def run_comprehensive_scenario(
             day.concept_masteries,
             day.stress,
         )
-        window = day.study_window
-        capacity = study_capacity(day.busy_blocks, window.start, window.end)
-        decision = evaluate_daily_actions(
-            evidence.concept_difficulties,
-            evidence.concept_masteries,
-            evidence.stress,
-            evidence.days_to_exam,
-            available_study_hours=capacity,
-        )
-        schedule = schedule_study_sessions(
-            decision.recommended.concept_hours,
-            concept_priority(evidence.concept_difficulties, evidence.concept_masteries),
-            day.busy_blocks,
-            window.start,
-            window.end,
-        )
-        if any(schedule.unscheduled_hours):
-            raise RuntimeError(
-                f"{day.date}: feasible recommendation could not be scheduled"
-            )
-        results.append(DailyPlan(day.date, evidence, capacity, decision, schedule))
+        results.append(plan_day(day.date, evidence, day.study_window, day.busy_blocks))
     return tuple(results)

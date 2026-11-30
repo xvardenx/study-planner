@@ -1,0 +1,9 @@
+{
+  "plan_id": "course-demo",
+  "exam_date": "2030-01-16",
+  "concept_difficulties": ["hard", "medium", "medium"],
+  "concept_masteries": ["low", "low", "low"],
+  "stress": "medium",
+  "timezone": "America/Vancouver",
+  "study_window": {"start": "09:00", "end": "18:00"}
+}

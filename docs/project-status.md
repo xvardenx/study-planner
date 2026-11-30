@@ -3,9 +3,11 @@
 [README](../README.md#documentation-and-requirement-coverage) ·
 [Architecture and file structure](architecture.md)
 
-Last verified: 2026-11-26. This report describes the repository's current
+Last verified: 2026-11-30 (automated checks); offline example results below were
+recorded on 2026-11-26. This report describes the repository's current
 implementation against the [original requirements](../README.md#requirements).
-The project is an offline prototype; the full calendar API deliverable is incomplete.
+Live daily Calendar integration is implemented with mocked integration coverage.
+Real-account verification and a recorded demonstration remain outstanding.
 
 ## Requirement status
 
@@ -17,9 +19,9 @@ The project is an offline prototype; the full calendar API deliverable is incomp
 | Define at least three actions | Implemented | [Six actions](decision-model.md); [decision layer](../src/study_planner/planning/decision.py) |
 | Define utility balancing exam success and stress using query results | Implemented | [Expected utility](decision-model.md#expected-utility); [decision tests](../tests/unit/test_decision.py) |
 | Compute each action's expected utility and choose the best action | Implemented with constraints | All six actions are scored; selection maximizes utility subject to the documented stress limit and optional calendar capacity, with ties favoring fewer hours; [decision layer](../src/study_planner/planning/decision.py) |
-| Incorporate the chosen action into a calendar API | Incomplete | [Offline scheduler](../src/study_planner/calendar/schedule.py) places sessions using supplied busy blocks; there is no API client or event read/write flow |
+| Incorporate the chosen action into a calendar API | Implemented; live verification pending | `calendar-plan` reads availability and runs shared daily planning; `calendar-sync` writes and reconciles tagged study blocks on an existing owned School calendar; [workflow](google-calendar-setup.md) |
 | Demonstrate different student scenarios and adaptive actions | Implemented offline | [Verified examples](#verified-example-results); [CLI integration tests](../tests/test_scenario_cli.py); [decision tests](../tests/unit/test_decision.py) also isolate difficulty changes |
-| Dynamically schedule using current mastery and exam dates | Implemented offline | [Replay](decision-model.md#comprehensive-scenario-replay) recalculates each day from supplied observations; [pipeline](../src/study_planner/pipeline.py) and [tests](../tests/unit/test_pipeline.py) |
+| Dynamically schedule using current mastery and exam dates | Implemented offline and live daily | [Replay](decision-model.md#comprehensive-scenario-replay) recalculates each day from supplied observations; [pipeline](../src/study_planner/pipeline.py) and [tests](../tests/unit/test_pipeline.py) |
 | Provide requested documentation, project/bug status, and feature-to-file explanation | Documented | [README documentation index](../README.md#documentation-and-requirement-coverage), this report, and [architecture](architecture.md) |
 
 ## Verified example results
@@ -48,8 +50,15 @@ No confirmed bugs documented as of the verification date. This is not a claim
 that the software is bug-free. Record newly confirmed bugs here with reproduction
 steps, affected behavior, and resolution status.
 
-- Calendar API integration is a missing feature. Google client dependencies in
-  `pyproject.toml` do not mean authentication or event operations are implemented.
+- Live Google requests have not been verified against a real account during this
+  implementation. Mocked tests do not establish API enablement or consent.
+- Google Tasks are excluded. Use ordinary Busy Calendar events as commitments.
+- Live planning covers one day and one owned target calendar; it does not create
+  calendars or infer mastery/stress from completed study. Once a plan/day's block
+  has started, further synchronization for it is refused.
+- Publication is not atomic. Concurrent sync commands are unsupported; an event
+  can still change during writes. Partial failures require inspection/retry.
+  See [workflow and recovery](google-calendar-setup.md).
 - CPTs, action effects, and utility weights are handcrafted assumptions, not
   fitted or empirically validated predictions of student outcomes.
 - The ten-variable network is a repeated static model for three concepts and one
@@ -63,14 +72,12 @@ steps, affected behavior, and resolution status.
 
 ## Remaining deliverables
 
-1. Implement calendar API authentication, read actual availability, and write
-   selected study sessions as calendar events. Keep credentials outside tracked
-   files, following [repository rules](../AGENTS.md).
-2. Demonstrate the full inference → decision → calendar API flow with contrasting
-   concept difficulties and resulting actions; the current examples demonstrate
-   only the offline flow.
-3. Add integration verification for that API flow and update this status report,
-   the README summary, and architecture documentation when it is delivered.
+1. Verify the full inference → decision → Calendar flow with a real account and
+   contrasting observations. Follow the [manual checklist](google-calendar-setup.md#verification-and-video).
+2. Record and link a demonstration showing setup, contrasting decisions, actual
+   events on School, and duplicate-free repeat runs. Hide credentials and tokens.
+3. Record the actual verification date/results here; preserve the distinction
+   between mocked integration coverage and live Google behavior.
 
 Documentation is organized around linked repository documents so the README
 remains concise. The supplied deliverable does not explicitly specify whether
@@ -78,6 +85,24 @@ all explanatory text must appear inline; this organization assumes reviewers
 can follow repository links.
 
 ## Verification
+
+On 2026-11-30, all 166 tests passed, including mocked calendar discovery, event
+reads, shared daily planning, preview/sync commands, repeat-run reconciliation,
+ownership isolation, rest cleanup, started-block protection, recurrence guards,
+ETags, and partial-failure recovery. Ruff and commit-stage hooks also passed.
+The three offline example commands above were rerun successfully with unchanged
+recommendations and replay session counts.
+
+The two live JSON fixtures were also validated through the daily pipeline using
+empty offline availability on 2030-01-10: advanced selected rest (zero sessions),
+and struggling selected focused study (three sessions). These are not results
+from a real Google account. No live API reads/writes or video were performed.
+
+On 2026-11-28, the suite passed all 106 tests, including 29 new mocked checks of
+credential loading, refresh, browser authorization options, failure handling,
+private token storage, service construction, and CLI results. These tests do not
+contact Google or open a browser. A real-account OAuth smoke test has not been
+performed; API enablement and Calendar operations remain unverified.
 
 On 2026-11-26, the test suite passed all 77 tests. The three example commands
 listed above also completed successfully. These checks cover the offline model,
