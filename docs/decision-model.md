@@ -121,8 +121,8 @@ records are sorted by date. Evidence and calendar fields are validated before
 inference starts. Invalid records identify the relevant field and date where
 available. Exam day is excluded because inference requires positive days remaining.
 Timezone conversion and Google Calendar integration are outside this offline replay.
-See [project status](project-status.md#remaining-deliverables) for the outstanding
-calendar API requirement.
+The separate [live Calendar workflow](google-calendar-setup.md) shares the daily
+planning core and supplies timezone-aware windows and actual availability.
 
 Mastery and stress are supplied observations for each date. They are not
 simulated from previous sessions, and improvements must not be attributed to
