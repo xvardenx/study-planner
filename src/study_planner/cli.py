@@ -28,13 +28,38 @@ def calendar_auth(
         "credentials.json"
     ),
     token: Annotated[Path, typer.Option("--token")] = Path("token.json"),
+    start: Annotated[
+        datetime | None, typer.Option("--start", help="Timezone-aware window start.")
+    ] = None,
+    end: Annotated[
+        datetime | None, typer.Option("--end", help="Timezone-aware window end.")
+    ] = None,
 ) -> None:
-    """Authorize Google Calendar and prepare a client without accessing events."""
+    """Authorize and print busy times; default to today, 09–18 in Vancouver."""
     from google.auth.exceptions import GoogleAuthError
     from googleapiclient.errors import HttpError, UnknownApiNameOrVersion
 
     from study_planner.calendar.auth import CalendarAuthError, load_credentials
-    from study_planner.calendar.google import build_calendar_service, get_busy_times
+    from study_planner.calendar.google import (
+        CalendarReadError,
+        build_calendar_service,
+        get_busy_times,
+    )
+
+    if (start is None) != (end is None):
+        raise typer.BadParameter("Provide both --start and --end, or neither.")
+    if start is None or end is None:
+        today = datetime.now(ZoneInfo("America/Vancouver"))
+        start = today.replace(hour=9, minute=0, second=0, microsecond=0)
+        end = today.replace(hour=18, minute=0, second=0, microsecond=0)
+    if (
+        start.utcoffset() is None
+        or end.utcoffset() is None
+        or start.timestamp() >= end.timestamp()
+    ):
+        raise typer.BadParameter(
+            "Window endpoints must include UTC offsets and start must precede end."
+        )
 
     try:
         authorized = load_credentials(credentials, token, interactive=True)
@@ -43,32 +68,45 @@ def calendar_auth(
         raise typer.Exit(code=1) from None
     try:
         service = build_calendar_service(authorized)
-        tz = ZoneInfo("America/Vancouver")
-        busy_times = get_busy_times(
-            service,
-            window_start=datetime(2026, 11, 29, 9, tzinfo=tz),
-            window_end=datetime(2206, 11, 29, 18, tzinfo=tz),
+        busy_times = get_busy_times(service, window_start=start, window_end=end)
+        typer.echo(
+            f"Busy intervals (UTC) for {start.isoformat()} to {end.isoformat()}:"
         )
         for busy_block in busy_times:
             typer.echo(f"Start: {busy_block.start!s}, end: {busy_block.end!s}")
-
+        if not busy_times:
+            typer.echo("No busy intervals in the requested window.")
+    except HttpError as error:
+        if error.resp.status == 403:
+            typer.echo(
+                "Calendar access denied (403). Grant calendar.calendarlist.readonly "
+                "and calendar.events.freebusy by running calendar-auth again. "
+                "Also check Calendar API enablement and calendar sharing permissions.",
+                err=True,
+            )
+        else:
+            typer.echo(
+                f"Calendar read failed (HTTP {error.resp.status}); retry.", err=True
+            )
+        raise typer.Exit(code=1) from None
+    except CalendarReadError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=1) from None
     except (
         GoogleAuthError,
-        HttpError,
         UnknownApiNameOrVersion,
         OSError,
         ValueError,
-    ) as exc:
-        print(exc)
+    ):
         typer.echo(
-            "Authorization succeeded, but Calendar client construction failed; "
+            "Authorization succeeded, but Calendar setup or availability reading failed; "
             "check your installation and network access, then retry.",
             err=True,
         )
         raise typer.Exit(code=1) from None
     typer.echo(
-        "Calendar authorization and client setup succeeded. "
-        "No calendars or events were read or changed."
+        "Calendar authorization and client setup succeeded; availability was read. "
+        "No calendars or events were changed."
     )
 
 
