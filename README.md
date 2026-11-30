@@ -33,18 +33,42 @@ contributor rules and the additional commands required after code changes.
 For Google Cloud project creation and private desktop OAuth credentials, see
 [Google Calendar setup for contributors and graders](docs/google-calendar-setup.md).
 Run `uv run study-planner calendar-auth` to authorize and prepare a Calendar client.
-Availability queries, event operations, and planner integration are still pending.
+Calendar events can be inspected, plans previewed, and study blocks synchronized
+to an existing owned School calendar. See the guide for required scopes and
+Google Tasks limitations.
 
 ## Project status
 
 Bayesian inference, six-action utility evaluation, contrasting student examples,
-and offline daily session scheduling are implemented. Google Calendar OAuth and
-client setup are available; availability queries and event operations are still
-outstanding. Examples read local JSON observations and busy blocks, and do not
+and offline daily session scheduling are implemented. Live Google Calendar
+commands read availability, run the daily pipeline, and synchronize tagged study
+events. Automated integration tests mock Google; real-account verification and
+a demonstration recording still need to be performed. Offline commands do not
 read or write Google Calendar events.
 
 See [project and bug status](docs/project-status.md) for requirement coverage,
 verified example results, limitations, and remaining deliverables.
+
+## Google Calendar workflow
+
+Complete the [Google setup](docs/google-calendar-setup.md), create an owned calendar
+named **School**, and use the supplied live JSON examples:
+
+```bash
+uv run study-planner calendar-auth
+uv run study-planner calendar-list
+uv run study-planner calendar-show --date 2030-01-10
+uv run study-planner calendar-plan scenarios/live/struggling.json --date 2030-01-10
+uv run study-planner calendar-sync scenarios/live/struggling.json --date 2030-01-10
+uv run study-planner calendar-show --date 2030-01-10 --study-only
+```
+
+The fixed January 2030 dates are examples. Adjust the JSON exam date and command
+planning date for your actual demonstration. `calendar-plan` never writes;
+`calendar-sync` writes immediately and updates only matching planner blocks.
+Only `calendar-auth` opens a browser. Google Tasks are excluded: use ordinary
+Busy Calendar events to reserve time. The guide explains JSON fields, timezone
+and calendar overrides, repeat runs, partial failures, and credential storage.
 
 ## Documentation and requirement coverage
 
@@ -57,7 +81,7 @@ The linked documents contain the detailed explanations for the requirements abov
 | Three or more actions and their assumed effects | [One-day study decisions](docs/decision-model.md) |
 | Utility function, expected utility, and best feasible action selection | [Expected utility](docs/decision-model.md#expected-utility) |
 | Different student scenarios and resulting actions | [Example scenarios](#example-scenarios) and [verified results](docs/project-status.md#verified-example-results) |
-| Calendar scheduling and API integration status | [Offline replay](docs/decision-model.md#comprehensive-scenario-replay) and [remaining deliverables](docs/project-status.md#remaining-deliverables) |
+| Calendar scheduling and API integration status | [Live Calendar workflow](docs/google-calendar-setup.md) and [offline replay](docs/decision-model.md#comprehensive-scenario-replay) |
 | Project/bug status and feature-to-file explanation | [Project status](docs/project-status.md) and [architecture and file structure](docs/architecture.md) |
 
 ## Example scenarios
