@@ -61,10 +61,14 @@ real account and worked as expected. This is separate from the automated mocked
 coverage above. The test date, exact inputs/calendar state, and individual manual
 checklist outcomes were not supplied, so this record makes no more specific claim.
 
-The [manual checklist](google-calendar-setup.md#verification-and-video) describes
-reproduction. Setup and live demonstration recordings remain outstanding. When
-available, link them here and from README, with the actual inputs, date, expected
-and observed behavior. Keep credentials and tokens private.
+The [live demonstration](google_calendar_live.mp4) shows initial browser
+authorization, the JSON planning input, a live plan based on existing Calendar
+events, synchronization, and the written study events. It starts after acquisition
+of `credentials.json`, omitting credential acquisition and file contents to avoid
+exposing secrets. The [setup guide](google-calendar-setup.md) documents those
+prerequisites. The recording illustrates this workflow; it does not establish
+that every item in the [manual checklist](google-calendar-setup.md#verification-and-video)
+was exercised.
 
 ## Interpretation and limits
 

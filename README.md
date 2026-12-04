@@ -43,8 +43,10 @@ Bayesian inference, six-action utility evaluation, contrasting student examples,
 and offline daily session scheduling are implemented. Live Google Calendar
 commands read availability, run the daily pipeline, and synchronize tagged study
 events. Automated integration tests mock Google. The maintainer confirms successful
-real-account integration testing; setup and live demonstration recordings remain
-to be added, along with the separate report. Offline commands do not
+real-account integration testing. A [live demonstration](docs/google_calendar_live.mp4)
+shows browser authorization, JSON input, planning around existing events,
+synchronization, and the resulting Calendar events. The separate report remains
+to be completed. Offline commands do not
 read or write Google Calendar events.
 
 See [project and bug status](docs/project-status.md) for requirement coverage,

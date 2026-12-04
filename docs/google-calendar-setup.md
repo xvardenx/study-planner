@@ -235,7 +235,12 @@ The following procedure supports independent reproduction:
    confirm only this plan's blocks change; try advanced evidence/rest as applicable.
 4. Check that personal commitments remain intact and clean up the demonstration.
 
-A supplementary recording should show credential setup with contents hidden,
-contrasting decisions, resulting Calendar events, and duplicate-free reruns.
-Link it from the README when recorded; no recording or live verification is
-implied by passing mocked tests.
+[Watch the live Google Calendar demonstration](google_calendar_live.mp4).
+The recording begins after Google Cloud project setup and acquisition of
+`credentials.json`; follow the setup instructions above for those steps.
+Credential acquisition and file contents are omitted to avoid exposing secrets.
+
+The video shows initial browser authorization, the JSON planning input, a live
+plan generated around existing Calendar events, synchronization, and the resulting
+study events in Google Calendar. It demonstrates the end-to-end workflow for the
+shown input; the broader manual checklist above supports additional verification.

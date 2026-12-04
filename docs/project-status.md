@@ -69,15 +69,18 @@ steps, affected behavior, and resolution status.
 
 ## Remaining deliverables
 
-1. Record and link Google project setup and a short live demonstration showing
-   contrasting decisions, Calendar events, and duplicate-free reruns. Hide secrets.
-2. Write the separate report: interpret expected and unexpected results, discuss
+The [live demonstration](google_calendar_live.mp4) covers browser authorization,
+JSON input, planning around existing events, synchronization, and written events.
+It begins after credential acquisition; project setup is documented in the
+[Calendar guide](google-calendar-setup.md).
+
+Write the separate report: interpret expected and unexpected results, discuss
    model assumptions and improvements, and explain that no training occurred.
    Reference technical documentation rather than duplicating it.
 
 ## Verification
 
 See [testing evidence](testing.md) for the current reproducible verification record.
-Features are complete; recordings and the reflective report are submission
-materials still outstanding. Known model and operational limitations above remain
+Features are complete and the live demonstration is linked; the reflective report
+remains outstanding. Known model and operational limitations above remain
 applicable after successful testing.
