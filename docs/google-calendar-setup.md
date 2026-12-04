@@ -224,7 +224,9 @@ old ID's events.
 ## Verification and video
 
 Automated tests mock Google: they do not need tokens, open browsers, or write real
-events. A real-account check must be performed separately:
+events. The maintainer confirms successful real-account integration testing. Detailed
+checklist outcomes and the test date were not supplied; see [testing evidence](testing.md).
+The following procedure supports independent reproduction:
 
 1. Authenticate, list calendars, and inspect a date with a Busy event, a Free event,
    an all-day/recurring event, and a Task. Confirm only Busy events constrain plans.
@@ -233,7 +235,12 @@ events. A real-account check must be performed separately:
    confirm only this plan's blocks change; try advanced evidence/rest as applicable.
 4. Check that personal commitments remain intact and clean up the demonstration.
 
-A supplementary recording should show credential setup with contents hidden,
-contrasting decisions, resulting Calendar events, and duplicate-free reruns.
-Link it from the README when recorded; no recording or live verification is
-implied by passing mocked tests.
+[Watch the live Google Calendar demonstration](google_calendar_live.mp4).
+The recording begins after Google Cloud project setup and acquisition of
+`credentials.json`; follow the setup instructions above for those steps.
+Credential acquisition and file contents are omitted to avoid exposing secrets.
+
+The video shows initial browser authorization, the JSON planning input, a live
+plan generated around existing Calendar events, synchronization, and the resulting
+study events in Google Calendar. It demonstrates the end-to-end workflow for the
+shown input; the broader manual checklist above supports additional verification.

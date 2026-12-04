@@ -75,7 +75,8 @@ input validation, session placement, and break preferences.
 Each replay day uses independently supplied mastery and stress observations.
 Scheduled sessions do not generate the next day's evidence. No component in
 this flow authenticates with Google Calendar or reads/writes external events;
-see [remaining deliverables](project-status.md#remaining-deliverables).
+this paragraph describes offline replay only. Live integration is described below;
+see [testing evidence](testing.md) for verification.
 
 The separate `calendar-auth` flow manages authorization only. Other commands load
 credentials noninteractively and build a service once. Live input JSON and CLI

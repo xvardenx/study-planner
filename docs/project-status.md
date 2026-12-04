@@ -3,11 +3,10 @@
 [README](../README.md#documentation-and-requirement-coverage) ·
 [Architecture and file structure](architecture.md)
 
-Last verified: 2026-11-30 (automated checks); offline example results below were
-recorded on 2026-11-26. This report describes the repository's current
-implementation against the [original requirements](../README.md#requirements).
-Live daily Calendar integration is implemented with mocked integration coverage.
-Real-account verification and a recorded demonstration remain outstanding.
+Current status: implementation is complete. The maintainer confirms successful
+real-account Google Calendar integration testing; a date and individual checklist
+outcomes were not supplied. See [testing evidence](testing.md) for automated
+results, test inputs, pass criteria, and the separate live-testing record.
 
 ## Requirement status
 
@@ -19,7 +18,7 @@ Real-account verification and a recorded demonstration remain outstanding.
 | Define at least three actions | Implemented | [Six actions](decision-model.md); [decision layer](../src/study_planner/planning/decision.py) |
 | Define utility balancing exam success and stress using query results | Implemented | [Expected utility](decision-model.md#expected-utility); [decision tests](../tests/unit/test_decision.py) |
 | Compute each action's expected utility and choose the best action | Implemented with constraints | All six actions are scored; selection maximizes utility subject to the documented stress limit and optional calendar capacity, with ties favoring fewer hours; [decision layer](../src/study_planner/planning/decision.py) |
-| Incorporate the chosen action into a calendar API | Implemented; live verification pending | `calendar-plan` reads availability and runs shared daily planning; `calendar-sync` writes and reconciles tagged study blocks on an existing owned School calendar; [workflow](google-calendar-setup.md) |
+| Incorporate the chosen action into a calendar API | Implemented; live tested (maintainer confirmation) | `calendar-plan` reads availability and runs shared daily planning; `calendar-sync` writes and reconciles tagged study blocks on an existing owned School calendar; [workflow](google-calendar-setup.md) |
 | Demonstrate different student scenarios and adaptive actions | Implemented offline | [Verified examples](#verified-example-results); [CLI integration tests](../tests/test_scenario_cli.py); [decision tests](../tests/unit/test_decision.py) also isolate difficulty changes |
 | Dynamically schedule using current mastery and exam dates | Implemented offline and live daily | [Replay](decision-model.md#comprehensive-scenario-replay) recalculates each day from supplied observations; [pipeline](../src/study_planner/pipeline.py) and [tests](../tests/unit/test_pipeline.py) |
 | Provide requested documentation, project/bug status, and feature-to-file explanation | Documented | [README documentation index](../README.md#documentation-and-requirement-coverage), this report, and [architecture](architecture.md) |
@@ -50,8 +49,6 @@ No confirmed bugs documented as of the verification date. This is not a claim
 that the software is bug-free. Record newly confirmed bugs here with reproduction
 steps, affected behavior, and resolution status.
 
-- Live Google requests have not been verified against a real account during this
-  implementation. Mocked tests do not establish API enablement or consent.
 - Google Tasks are excluded. Use ordinary Busy Calendar events as commitments.
 - Live planning covers one day and one owned target calendar; it does not create
   calendars or infer mastery/stress from completed study. Once a plan/day's block
@@ -72,42 +69,18 @@ steps, affected behavior, and resolution status.
 
 ## Remaining deliverables
 
-1. Verify the full inference → decision → Calendar flow with a real account and
-   contrasting observations. Follow the [manual checklist](google-calendar-setup.md#verification-and-video).
-2. Record and link a demonstration showing setup, contrasting decisions, actual
-   events on School, and duplicate-free repeat runs. Hide credentials and tokens.
-3. Record the actual verification date/results here; preserve the distinction
-   between mocked integration coverage and live Google behavior.
+The [live demonstration](google_calendar_live.mp4) covers browser authorization,
+JSON input, planning around existing events, synchronization, and written events.
+It begins after credential acquisition; project setup is documented in the
+[Calendar guide](google-calendar-setup.md).
 
-Documentation is organized around linked repository documents so the README
-remains concise. The supplied deliverable does not explicitly specify whether
-all explanatory text must appear inline; this organization assumes reviewers
-can follow repository links.
+Write the separate report: interpret expected and unexpected results, discuss
+   model assumptions and improvements, and explain that no training occurred.
+   Reference technical documentation rather than duplicating it.
 
 ## Verification
 
-On 2026-11-30, all 166 tests passed, including mocked calendar discovery, event
-reads, shared daily planning, preview/sync commands, repeat-run reconciliation,
-ownership isolation, rest cleanup, started-block protection, recurrence guards,
-ETags, and partial-failure recovery. Ruff and commit-stage hooks also passed.
-The three offline example commands above were rerun successfully with unchanged
-recommendations and replay session counts.
-
-The two live JSON fixtures were also validated through the daily pipeline using
-empty offline availability on 2030-01-10: advanced selected rest (zero sessions),
-and struggling selected focused study (three sessions). These are not results
-from a real Google account. No live API reads/writes or video were performed.
-
-On 2026-11-28, the suite passed all 106 tests, including 29 new mocked checks of
-credential loading, refresh, browser authorization options, failure handling,
-private token storage, service construction, and CLI results. These tests do not
-contact Google or open a browser. A real-account OAuth smoke test has not been
-performed; API enablement and Calendar operations remain unverified.
-
-On 2026-11-26, the test suite passed all 77 tests. The three example commands
-listed above also completed successfully. These checks cover the offline model,
-decisions, scheduling, validation, and CLI; they do not exercise a calendar API.
-
-Run the [README checks](../README.md#setup-and-verification) and example commands
-when updating this report. Record their date and actual outcome; passing offline
-tests does not establish calendar API completion.
+See [testing evidence](testing.md) for the current reproducible verification record.
+Features are complete and the live demonstration is linked; the reflective report
+remains outstanding. Known model and operational limitations above remain
+applicable after successful testing.

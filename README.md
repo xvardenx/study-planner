@@ -42,8 +42,11 @@ Google Tasks limitations.
 Bayesian inference, six-action utility evaluation, contrasting student examples,
 and offline daily session scheduling are implemented. Live Google Calendar
 commands read availability, run the daily pipeline, and synchronize tagged study
-events. Automated integration tests mock Google; real-account verification and
-a demonstration recording still need to be performed. Offline commands do not
+events. Automated integration tests mock Google. The maintainer confirms successful
+real-account integration testing. A [live demonstration](docs/google_calendar_live.mp4)
+shows browser authorization, JSON input, planning around existing events,
+synchronization, and the resulting Calendar events. The separate report remains
+to be completed. Offline commands do not
 read or write Google Calendar events.
 
 See [project and bug status](docs/project-status.md) for requirement coverage,
@@ -82,6 +85,8 @@ The linked documents contain the detailed explanations for the requirements abov
 | Utility function, expected utility, and best feasible action selection | [Expected utility](docs/decision-model.md#expected-utility) |
 | Different student scenarios and resulting actions | [Example scenarios](#example-scenarios) and [verified results](docs/project-status.md#verified-example-results) |
 | Calendar scheduling and API integration status | [Live Calendar workflow](docs/google-calendar-setup.md) and [offline replay](docs/decision-model.md#comprehensive-scenario-replay) |
+| Test cases, data, pass criteria, and results | [Testing evidence](docs/testing.md) |
+| Source code | [GitHub repository](https://github.com/xvardenx/study-planner) |
 | Project/bug status and feature-to-file explanation | [Project status](docs/project-status.md) and [architecture and file structure](docs/architecture.md) |
 
 ## Example scenarios
