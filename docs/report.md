@@ -131,4 +131,47 @@ not learning caused by earlier scheduled sessions.
 
 ### Potential Improvements
 
-TODO
+One improvement would be to estimate and validate model parameters using student
+data. The handcrafted CPTs make the current network transparent and manageable,
+but their numerical predictions have not been validated against actual exam
+outcomes. Concept assessments, reported stress, exam timing, and exam results
+could support parameter estimation while retaining the existing network
+structure. Where data are limited, handcrafted estimates could provide initial
+values that are refined as evidence becomes available. The separate assumptions
+about mastery gains and stress changes following study would also require
+evaluation: learning predictive relationships alone would not establish that a
+study action causes those changes. Evaluating fitted parameters on held-out
+students or outcomes would help determine whether they improve predictive
+accuracy. This would give the probabilities a stronger empirical basis and
+identify assumptions that do not adequately represent student behavior.
+
+A second improvement would be to examine how sensitive recommendations are to
+the utility weights and assumed action effects. The unexpected stress behavior
+showed that plausible modeling choices can produce decisions that conflict with
+the intended policy. Although the revised utility and stress-aware constraint
+address that behavior, the weights remain chosen preferences. Experiments could
+vary the stress penalty, quadratic study cost, cramming penalty, and mastery-gain
+probabilities while holding scenario evidence fixed. For example, the mixed
+scenario's three- and four-hour actions have relatively close utility scores,
+so modest parameter changes could alter its recommendation. Recording when
+recommendations change would distinguish robust decisions from those that
+depend heavily on particular values. This would extend the existing scenario
+analysis without changing the network architecture. The stress constraint would
+remain an explicit workload policy; satisfying it would still not demonstrate
+that the selected workload improves performance or reduces actual stress.
+
+A further extension would be to coordinate study commitments across multiple
+exams. Each current planning run considers one exam. Separate exams can be
+processed sequentially using distinct plan identifiers, with previously
+synchronized study sessions treated as calendar commitments for later runs.
+This can avoid scheduling conflicts, but it does not jointly balance competing
+study needs. The exam processed first has access to more available time, making
+the resulting allocation dependent on processing order. Furthermore, individually
+acceptable recommendations can accumulate into an excessive total daily
+workload because the stress-aware limit applies separately to each exam. A
+future coordinator could compare study opportunities across exams using their
+deadlines, current mastery, and expected benefit, subject to a shared daily
+workload and stress constraint. This would address both competition for time and
+cumulative study burden. It would extend the current single-exam design by
+distinguishing a calendar-feasible schedule from one that balances preparation
+across all upcoming exams.
