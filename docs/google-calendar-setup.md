@@ -224,7 +224,9 @@ old ID's events.
 ## Verification and video
 
 Automated tests mock Google: they do not need tokens, open browsers, or write real
-events. A real-account check must be performed separately:
+events. The maintainer confirms successful real-account integration testing. Detailed
+checklist outcomes and the test date were not supplied; see [testing evidence](testing.md).
+The following procedure supports independent reproduction:
 
 1. Authenticate, list calendars, and inspect a date with a Busy event, a Free event,
    an all-day/recurring event, and a Task. Confirm only Busy events constrain plans.
