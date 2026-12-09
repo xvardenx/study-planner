@@ -77,6 +77,6 @@ handcrafted; tests check mathematical consistency and specified behavior, not
 predictive accuracy against measured exam outcomes. Supplied mastery changes in
 the replay are observations, not evidence of learning caused by scheduled sessions.
 
-The separate report should interpret the contrasting decisions and constraints,
-discuss unexpected results and limitations, and suggest parameter or modeling
-improvements. It can cite this document rather than repeat the test inventory.
+The [project report](report.md) interprets the contrasting decisions and
+constraints, discusses unexpected results and limitations, and suggests parameter
+and modeling improvements. It links here for the test inventory.

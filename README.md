@@ -10,6 +10,27 @@ Create a simple Bayes net with variables that model difficulty of 3+ concepts an
 
 ---
 
+## Project Report
+
+The [project report](docs/report.md) covers implemented features, testing,
+results, unexpected behavior, and potential improvements.
+
+---
+
+## Completed weekly plan
+
+| Week | Tasks | Status |
+| --- | --- | --- |
+| Week 6 | Project planning and repository setup. | Complete |
+| Week 7 | Define the Bayesian network. | Complete |
+| Week 7 | Define the utility function and decision logic. | Complete |
+| Week 8 | Evaluate test scenarios and add a stress-aware decision rule. | Complete |
+| Week 9 | Build the daily inference pipeline. | Complete |
+| Week 10 | Schedule study sessions around existing commitments. | Complete |
+| Week 11 | Integrate the Google Calendar API. | Complete |
+| Week 12 | Complete Google Calendar features and record the demo video. | Complete |
+| Week 13 | Complete the documentation and project report. | Complete |
+
 ## Setup and verification
 
 From a repository checkout, use Python 3.11 or newer and
@@ -45,12 +66,11 @@ commands read availability, run the daily pipeline, and synchronize tagged study
 events. Automated integration tests mock Google. The maintainer confirms successful
 real-account integration testing. A [live demonstration](docs/google_calendar_live.mp4)
 shows browser authorization, JSON input, planning around existing events,
-synchronization, and the resulting Calendar events. The separate report remains
-to be completed. Offline commands do not
-read or write Google Calendar events.
+synchronization, and the resulting Calendar events. Offline commands do not read or
+write Google Calendar events.
 
 See [project and bug status](docs/project-status.md) for requirement coverage,
-verified example results, limitations, and remaining deliverables.
+verified example results, limitations, and completed deliverables.
 
 ## Google Calendar workflow
 

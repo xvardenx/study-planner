@@ -67,20 +67,20 @@ steps, affected behavior, and resolution status.
 - A stress-based limit can exclude the action with the highest raw utility.
   This constraint is part of the [selection policy](decision-model.md#expected-utility).
 
-## Remaining deliverables
+## Completed deliverables
 
 The [live demonstration](google_calendar_live.mp4) covers browser authorization,
 JSON input, planning around existing events, synchronization, and written events.
 It begins after credential acquisition; project setup is documented in the
 [Calendar guide](google-calendar-setup.md).
 
-Write the separate report: interpret expected and unexpected results, discuss
-   model assumptions and improvements, and explain that no training occurred.
-   Reference technical documentation rather than duplicating it.
+The [project report](report.md) discusses implemented features, testing, expected
+and unexpected results, model assumptions, and potential improvements. It explains
+that no training occurred and links to the supporting technical documentation.
 
 ## Verification
 
 See [testing evidence](testing.md) for the current reproducible verification record.
-Features are complete and the live demonstration is linked; the reflective report
-remains outstanding. Known model and operational limitations above remain
-applicable after successful testing.
+Implementation, documentation, the live demonstration, and the project report are
+complete. Known model and operational limitations above remain applicable after
+successful testing.

@@ -5,7 +5,7 @@
 
 The course model has ten variables. It represents three concepts for one exam.
 Each call estimates exam success from the student's current evidence. The
-planning loop will call the same network again on later days with updated
+planning loop calls the same network again on later days with updated
 mastery, stress, and time evidence. This is a repeated static BN, not a
 time-linked dynamic BN.
 
@@ -82,8 +82,8 @@ Use `pgmpy` variable elimination to query
 the probability of `success`. For instance, compare a student with medium
 mastery and stress five days out under all-easy versus all-hard concepts:
 the predicted success chances are approximately 0.499 and 0.287, respectively.
-The harder scenario has a lower posterior success probability. An
-action will be evaluated by applying its explicitly assumed mastery/stress
+The harder scenario has a lower posterior success probability. Each
+action is evaluated by applying its explicitly assumed mastery/stress
 changes to the evidence and repeating this query. The BN does not learn or
 identify causal action effects.
 
@@ -93,6 +93,4 @@ at their earliest feasible starts while favoring breaks. Calendar capacity and
 session placement are not BN variables. This keeps the model within the course's
 roughly ten-variable limit while allowing time-aware scheduling. See the
 [comprehensive replay](decision-model.md#comprehensive-scenario-replay) for the
-calendar input and scheduling rules, and the [live Calendar workflow](google-calendar-setup.md)
-for actual availability and event synchronization. Real-account verification
-remains [outstanding](project-status.md#remaining-deliverables).
+calendar input and scheduling rules, and the [live Calendar workflow](google-calendar-setup.md) for actual availability and event synchronization.
