@@ -18,15 +18,22 @@ time-linked dynamic BN.
 | `DaysToExam` | urgent, near, distant | none | Calendar time until the exam |
 | `ExamSuccess` | failure, success | Readiness, Stress, DaysToExam | Exam outcome |
 
-The parent relationships are:
+![Bayesian network: Difficulty and Mastery for each of three concepts feed Readiness; Readiness, Stress, and DaysToExam feed ExamSuccess.](images/bayesian-network.svg)
 
-```text
-Difficulty1–3 ─┐
-               ├──> Readiness ──┐
-Mastery1–3 ────┘                 ├──> ExamSuccess
-Stress ──────────────────────────┤
-DaysToExam ──────────────────────┘
+The diagram shows all ten variables and nine directed dependencies. Blue nodes
+are observed inputs, purple is latent readiness, and green is the queried exam
+outcome. Each node lists its possible states; arrows indicate conditional
+dependencies, not identified causal effects.
+
+Regenerate the SVG from the implemented network's edges and state labels with:
+
+```bash
+uv run python scripts/generate_bayesian_diagram.py
 ```
+
+The [generator](../scripts/generate_bayesian_diagram.py) uses the existing project
+dependencies and Python's standard library. Commit the regenerated SVG alongside
+model changes; if variables change, update the generator's layout as well.
 
 ## State definitions and evidence
 

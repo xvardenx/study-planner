@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1136 770" width="1136" height="770" role="img" aria-labelledby="title description" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif">
+  <title id="title">Study planner Bayesian network</title>
+  <desc id="description">Each of three concepts has a difficulty and mastery input pointing to Readiness. Readiness, Stress, and DaysToExam point to ExamSuccess. Colors distinguish observed inputs, latent readiness, and the outcome.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 Z" fill="#7c8fa6" />
+    </marker>
+  </defs>
+  <rect width="1136" height="770" rx="20" fill="#ffffff" />
+  <text x="48" y="53" fill="#172c43" font-size="12" letter-spacing="2">STUDY PLANNER / INFERENCE</text>
+  <text x="48" y="94" fill="#172c43" font-size="30" font-weight="700">From concept evidence to exam success</text>
+  <text x="48" y="124" fill="#172c43" font-size="15">10 variables  ·  9 directed dependencies  ·  One exam, three concepts</text>
+  <rect x="32" y="153" width="352" height="140" rx="16" fill="#f8fafc" stroke="#e2e8f0" />
+  <text x="48" y="180" fill="#172c43" font-size="11" font-weight="700" letter-spacing="1.5">CONCEPT 1</text>
+  <rect x="392" y="153" width="352" height="140" rx="16" fill="#f8fafc" stroke="#e2e8f0" />
+  <text x="408" y="180" fill="#172c43" font-size="11" font-weight="700" letter-spacing="1.5">CONCEPT 2</text>
+  <rect x="752" y="153" width="352" height="140" rx="16" fill="#f8fafc" stroke="#e2e8f0" />
+  <text x="768" y="180" fill="#172c43" font-size="11" font-weight="700" letter-spacing="1.5">CONCEPT 3</text>
+  <g fill="none" stroke="#7c8fa6" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M 958 478 C 958 536, 668 516, 668 576" />
+    <path d="M 124.0 276 C 124.0 334, 448 334, 448 386" />
+    <path d="M 484.0 276 C 484.0 334, 544 334, 544 386" />
+    <path d="M 844.0 276 C 844.0 334, 640 334, 640 386" />
+    <path d="M 292.0 276 C 292.0 334, 496 334, 496 386" />
+    <path d="M 652.0 276 C 652.0 334, 592 334, 592 386" />
+    <path d="M 1012.0 276 C 1012.0 334, 688 334, 688 386" />
+    <path d="M 568 478 L 568 576" />
+    <path d="M 178 478 C 178 536, 468 516, 468 576" />
+  </g>
+  <g id="Difficulty1">
+    <rect x="48" y="199" width="152" height="80" rx="12" fill="#172c43" opacity="0.05" />
+    <rect x="48" y="196" width="152" height="80" rx="12" fill="#f0f7ff" stroke="#a7c6e9" stroke-width="1.5" />
+    <text x="124.0" y="227" fill="#172c43" text-anchor="middle" font-size="16" font-weight="650">Difficulty1</text>
+    <text x="124.0" y="252" text-anchor="middle" font-size="12" fill="#245b91">easy · medium · hard</text>
+  </g>
+  <g id="Mastery1">
+    <rect x="216" y="199" width="152" height="80" rx="12" fill="#172c43" opacity="0.05" />
+    <rect x="216" y="196" width="152" height="80" rx="12" fill="#f0f7ff" stroke="#a7c6e9" stroke-width="1.5" />
+    <text x="292.0" y="227" fill="#172c43" text-anchor="middle" font-size="16" font-weight="650">Mastery1</text>
+    <text x="292.0" y="252" text-anchor="middle" font-size="12" fill="#245b91">low · medium · high</text>
+  </g>
+  <g id="Difficulty2">
+    <rect x="408" y="199" width="152" height="80" rx="12" fill="#172c43" opacity="0.05" />
+    <rect x="408" y="196" width="152" height="80" rx="12" fill="#f0f7ff" stroke="#a7c6e9" stroke-width="1.5" />
+    <text x="484.0" y="227" fill="#172c43" text-anchor="middle" font-size="16" font-weight="650">Difficulty2</text>
+    <text x="484.0" y="252" text-anchor="middle" font-size="12" fill="#245b91">easy · medium · hard</text>
+  </g>
+  <g id="Mastery2">
+    <rect x="576" y="199" width="152" height="80" rx="12" fill="#172c43" opacity="0.05" />
+    <rect x="576" y="196" width="152" height="80" rx="12" fill="#f0f7ff" stroke="#a7c6e9" stroke-width="1.5" />
+    <text x="652.0" y="227" fill="#172c43" text-anchor="middle" font-size="16" font-weight="650">Mastery2</text>
+    <text x="652.0" y="252" text-anchor="middle" font-size="12" fill="#245b91">low · medium · high</text>
+  </g>
+  <g id="Difficulty3">
+    <rect x="768" y="199" width="152" height="80" rx="12" fill="#172c43" opacity="0.05" />
+    <rect x="768" y="196" width="152" height="80" rx="12" fill="#f0f7ff" stroke="#a7c6e9" stroke-width="1.5" />
+    <text x="844.0" y="227" fill="#172c43" text-anchor="middle" font-size="16" font-weight="650">Difficulty3</text>
+    <text x="844.0" y="252" text-anchor="middle" font-size="12" fill="#245b91">easy · medium · hard</text>
+  </g>
+  <g id="Mastery3">
+    <rect x="936" y="199" width="152" height="80" rx="12" fill="#172c43" opacity="0.05" />
+    <rect x="936" y="196" width="152" height="80" rx="12" fill="#f0f7ff" stroke="#a7c6e9" stroke-width="1.5" />
+    <text x="1012.0" y="227" fill="#172c43" text-anchor="middle" font-size="16" font-weight="650">Mastery3</text>
+    <text x="1012.0" y="252" text-anchor="middle" font-size="12" fill="#245b91">low · medium · high</text>
+  </g>
+  <g id="Stress">
+    <rect x="48" y="393" width="260" height="88" rx="12" fill="#172c43" opacity="0.05" />
+    <rect x="48" y="390" width="260" height="88" rx="12" fill="#f0f7ff" stroke="#a7c6e9" stroke-width="1.5" />
+    <text x="178.0" y="421" fill="#172c43" text-anchor="middle" font-size="16" font-weight="650">Stress</text>
+    <text x="178.0" y="446" text-anchor="middle" font-size="12" fill="#245b91">low · medium · high</text>
+  </g>
+  <g id="Readiness">
+    <rect x="408" y="393" width="320" height="88" rx="12" fill="#172c43" opacity="0.05" />
+    <rect x="408" y="390" width="320" height="88" rx="12" fill="#f0edff" stroke="#b8abeb" stroke-width="1.5" />
+    <text x="568.0" y="421" fill="#172c43" text-anchor="middle" font-size="16" font-weight="650">Readiness</text>
+    <text x="568.0" y="446" text-anchor="middle" font-size="12" fill="#6044a0">low · medium · high</text>
+  </g>
+  <g id="DaysToExam">
+    <rect x="828" y="393" width="260" height="88" rx="12" fill="#172c43" opacity="0.05" />
+    <rect x="828" y="390" width="260" height="88" rx="12" fill="#f0f7ff" stroke="#a7c6e9" stroke-width="1.5" />
+    <text x="958.0" y="421" fill="#172c43" text-anchor="middle" font-size="16" font-weight="650">DaysToExam</text>
+    <text x="958.0" y="446" text-anchor="middle" font-size="12" fill="#245b91">urgent · near · distant</text>
+  </g>
+  <g id="ExamSuccess">
+    <rect x="408" y="583" width="320" height="88" rx="12" fill="#172c43" opacity="0.05" />
+    <rect x="408" y="580" width="320" height="88" rx="12" fill="#e8f7f2" stroke="#81c7b2" stroke-width="1.5" />
+    <text x="568.0" y="611" fill="#172c43" text-anchor="middle" font-size="16" font-weight="650">ExamSuccess</text>
+    <text x="568.0" y="636" text-anchor="middle" font-size="12" fill="#176b55">failure · success</text>
+  </g>
+  <line x1="48" y1="704" x2="1088" y2="704" stroke="#e2e8f0" />
+  <rect x="48" y="726" width="14" height="14" rx="4" fill="#f0f7ff" stroke="#a7c6e9" />
+  <text x="72" y="738" fill="#172c43" font-size="12">Observed input</text>
+  <rect x="270" y="726" width="14" height="14" rx="4" fill="#f0edff" stroke="#b8abeb" />
+  <text x="294" y="738" fill="#172c43" font-size="12">Latent variable</text>
+  <rect x="486" y="726" width="14" height="14" rx="4" fill="#e8f7f2" stroke="#81c7b2" />
+  <text x="510" y="738" fill="#172c43" font-size="12">Queried outcome</text>
+  <text x="1088" y="738" fill="#172c43" text-anchor="end" font-size="12">Arrows indicate conditional dependencies</text>
+</svg>
