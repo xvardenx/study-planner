@@ -54,12 +54,14 @@ improve real students' performance or reduce their stress.
 The committed single-day scenarios produce the following recommendations,
 documented in the [verified example results](project-status.md#verified-example-results):
 
-| Scenario | Recommended action | Study hours |
-| --- | --- | ---: |
-| Advanced | Rest | 0 |
-| Mixed | Extended study | 4 |
-| Stressed | Focused study | 3 |
-| Struggling | Extended study | 4 |
+| Scenario | Concept difficulties | Concept masteries | Stress | Days to exam | Recommended action | Study hours |
+| --- | --- | --- | --- | ---: | --- | ---: |
+| Advanced | medium, medium, medium | high, high, high | low | 10 | Rest | 0 |
+| Mixed | hard, medium, medium | medium, high, low | low | 6 | Extended study | 4 |
+| Stressed | hard, medium, medium | medium, high, low | high | 6 | Focused study | 3 |
+| Struggling | easy, easy, easy | low, low, low | low | 5 | Extended study | 4 |
+
+Difficulty and mastery values are listed in concept order (1, 2, 3).
 
 These decisions broadly match the intended behavior. The advanced student's
 concepts are already at high mastery, so additional study cannot improve mastery
